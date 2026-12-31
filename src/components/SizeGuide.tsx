@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { PRODUCTS, SIZE_GUIDE_ROWS, type Product } from "../data/products";
+import { SIZE_GUIDE_ROWS, type Product } from "../data/products";
 
 interface SizeGuideProps {
+  products: Product[];
   onSelectProduct: (product: Product) => void;
 }
 
-export function SizeGuide({ onSelectProduct }: SizeGuideProps) {
+export function SizeGuide({ products, onSelectProduct }: SizeGuideProps) {
   const [activeId, setActiveId] = useState<string>("medianos");
   const activeRow =
     SIZE_GUIDE_ROWS.find((row) => row.id === activeId) ?? SIZE_GUIDE_ROWS[2];
@@ -15,8 +16,8 @@ export function SizeGuide({ onSelectProduct }: SizeGuideProps) {
 
   const suggestedProduct =
     activeScale === "sk"
-      ? PRODUCTS.find((p) => p.id === "cucha-super-king")
-      : PRODUCTS.find((p) => p.id === "cucha-nordico");
+      ? products.find((p) => p.id === "cucha-super-king")
+      : products.find((p) => p.id === "cucha-nordico");
 
   return (
     <section

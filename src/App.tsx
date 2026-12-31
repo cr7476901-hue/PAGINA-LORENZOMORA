@@ -6,6 +6,7 @@ import {
   type Product,
   type ProductCategory,
 } from "./data/products";
+import { fetchProductsWithLivePrices } from "./data/sheetPrices";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { CatalogSection } from "./components/CatalogSection";
@@ -94,15 +95,38 @@ function loadInitialCart(): CartItem[] {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [cart, setCart] = useState<CartItem[]>(loadInitialCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<"all" | ProductCategory>("all");
   const [selected, setSelected] = useState<{
-    product: Product;
+    productId: string;
     finish: FinishOption;
     colorIndex: number;
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchProductsWithLivePrices(PRODUCTS, controller.signal)
+      .then((updated) => {
+        if (!controller.signal.aborted) {
+          setProducts(updated);
+        }
+      })
+      .catch(() => {
+        // Keep static catalog prices if spreadsheet cannot be reached
+      });
+    return () => controller.abort();
+  }, []);
+
+  const selectedProduct = useMemo(
+    () =>
+      selected
+        ? products.find((p) => p.id === selected.productId) ?? null
+        : null,
+    [products, selected]
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -184,17 +208,19 @@ export default function App() {
       <main>
         <Hero onJumpCategory={handleJumpCategory} />
         <CatalogSection
+          products={products}
           activeCategory={activeCategory}
           onCategoryChange={setActiveCategory}
           onSelectProduct={(product, finish, colorIndex) =>
-            setSelected({ product, finish, colorIndex })
+            setSelected({ productId: product.id, finish, colorIndex })
           }
           onQuickAdd={handleAddToCart}
         />
         <Manifesto />
         <SizeGuide
+          products={products}
           onSelectProduct={(product) =>
-            setSelected({ product, finish: "natural", colorIndex: 0 })
+            setSelected({ productId: product.id, finish: "natural", colorIndex: 0 })
           }
         />
       </main>
@@ -202,7 +228,7 @@ export default function App() {
       <Footer />
 
       <ProductModal
-        product={selected?.product ?? null}
+        product={selectedProduct}
         initialFinish={selected?.finish ?? "natural"}
         initialColorIndex={selected?.colorIndex ?? 0}
         onClose={() => setSelected(null)}

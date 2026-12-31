@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
   CATEGORIES,
-  PRODUCTS,
   getLowestPrice,
   type FinishOption,
   type Product,
@@ -14,6 +13,7 @@ import { ArchitecturalDrawing } from "./ArchitecturalDrawing";
 import type { CartItemPayload } from "./ProductModal";
 
 interface CatalogSectionProps {
+  products: Product[];
   activeCategory: "all" | ProductCategory;
   onCategoryChange: (cat: "all" | ProductCategory) => void;
   onSelectProduct: (
@@ -351,6 +351,7 @@ function ProductCard({
 }
 
 export function CatalogSection({
+  products,
   activeCategory,
   onCategoryChange,
   onSelectProduct,
@@ -363,16 +364,16 @@ export function CatalogSection({
   const getColor = (id: string): number => colors[id] ?? 0;
 
   const isAll = activeCategory === "all";
-  const featuredProducts = isAll ? PRODUCTS.filter((p) => p.featured) : [];
+  const featuredProducts = isAll ? products.filter((p) => p.featured) : [];
   const otherGroups = isAll
     ? CATEGORIES.filter((c) => c.id !== "all").map((cat) => ({
         ...cat,
-        items: PRODUCTS.filter((p) => p.category === cat.id && !p.featured),
+        items: products.filter((p) => p.category === cat.id && !p.featured),
       }))
     : [];
   const filteredProducts = isAll
     ? []
-    : PRODUCTS.filter((p) => p.category === activeCategory);
+    : products.filter((p) => p.category === activeCategory);
 
   const handleQuickAdd = (product: Product) => {
     if (product.basePrice === null) return;
@@ -397,7 +398,7 @@ export function CatalogSection({
         <div className="flex flex-col gap-6 pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[12px] font-medium text-[var(--accent)]">
-              Catálogo de taller · {PRODUCTS.length} productos
+              Catálogo de taller · {products.length} productos
             </p>
             <h2
               id="coleccion-heading"
