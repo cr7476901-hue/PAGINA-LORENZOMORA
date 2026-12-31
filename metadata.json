@@ -1,0 +1,6 @@
+{
+  "name": "Lorenzo Mora",
+  "description": "Estudio de carpintería y diseño de objetos para mascotas en Córdoba. Cuchas nórdicas y con deck en machimbre de pino, hechas a mano.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

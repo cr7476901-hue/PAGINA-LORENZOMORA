@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #efe5d6;
+  --bg-subtle: rgba(255, 250, 242, 0.62);
+  --bg-elevated: rgba(255, 252, 247, 0.82);
+  --ink: #1e333a;
+  --ink-muted: #4b5d62;
+  --ink-subtle: #697476;
+  --accent: #0e7484;
+  --accent-hover: #0b5c69;
+  --accent-soft: rgba(14, 116, 132, 0.1);
+  --accent-ink: #ffffff;
+  --accent-shadow: 0 8px 22px rgba(14, 116, 132, 0.24);
+  --brand-orange: #fa7700;
+  --price-orange: #e06000;
+  --border: rgba(58, 44, 28, 0.11);
+  --border-strong: rgba(58, 44, 28, 0.22);
+  --glass-border: rgba(255, 253, 249, 0.86);
+  --glass-shadow: 0 12px 34px rgba(82, 60, 36, 0.08), 0 2px 6px rgba(82, 60, 36, 0.04);
+  --glass-shadow-hover: 0 20px 44px rgba(82, 60, 36, 0.13), 0 4px 10px rgba(82, 60, 36, 0.05);
+  --surface-header: rgba(255, 255, 255, 0.35);
+  --surface-pill: rgba(255, 255, 255, 0.58);
+  --surface-pill-active: #ffffff;
+  --surface-pill-hover: rgba(255, 255, 255, 0.78);
+  --surface-chip-border: rgba(255, 255, 255, 0.8);
+  --surface-caption: rgba(255, 255, 255, 0.78);
+  --surface-drawer: rgba(250, 244, 234, 0.94);
+  --surface-media: #ecebe8;
+  --surface-media-alt: #e7f1f3;
+  --surface-hero-frame: #dbe9ec;
+  --surface-frame-card: rgba(255, 255, 255, 0.65);
+  --surface-overlay: rgba(255, 255, 255, 0.9);
+  --backdrop-scrim: rgba(22, 50, 59, 0.25);
+  --blueprint-bg: #ece9e0;
+  --blueprint-stroke: #3a352c;
+  --blueprint-stroke-muted: #5c7880;
+  --blueprint-label: #16323b;
+  --blueprint-door: #f3f9fa;
+  --blueprint-fill-active: rgba(14, 116, 132, 0.18);
+  --blueprint-fill-active-soft: rgba(14, 116, 132, 0.08);
+  --blueprint-fill-idle: rgba(22, 50, 59, 0.05);
+  --blueprint-fill-idle-soft: rgba(22, 50, 59, 0.02);
+  --blueprint-guide: rgba(14, 116, 132, 0.24);
+  --drawing-guide: rgba(40, 40, 35, 0.24);
+  --drawing-text: #605c53;
+  --swatch-ring: rgba(0, 0, 0, 0.15);
+  --font-display: "Bricolage Grotesque", "DM Sans", -apple-system, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --ease-water: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151b1e;
+  --bg-subtle: rgba(34, 44, 49, 0.66);
+  --bg-elevated: rgba(38, 49, 55, 0.84);
+  --ink: #f2ebe1;
+  --ink-muted: #c1cbca;
+  --ink-subtle: #909e9e;
+  --accent: #2ba6b8;
+  --accent-hover: #3db8ca;
+  --accent-soft: rgba(43, 166, 184, 0.16);
+  --accent-ink: #07191c;
+  --accent-shadow: 0 8px 24px rgba(15, 118, 135, 0.32);
+  --brand-orange: #fa7700;
+  --price-orange: #ff9436;
+  --border: rgba(242, 232, 218, 0.12);
+  --border-strong: rgba(242, 232, 218, 0.22);
+  --glass-border: rgba(248, 238, 224, 0.13);
+  --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --glass-shadow-hover: 0 22px 48px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --surface-header: rgba(21, 27, 30, 0.56);
+  --surface-pill: rgba(38, 49, 54, 0.72);
+  --surface-pill-active: rgba(63, 79, 86, 0.92);
+  --surface-pill-hover: rgba(54, 68, 75, 0.86);
+  --surface-chip-border: rgba(248, 238, 224, 0.14);
+  --surface-caption: rgba(22, 30, 34, 0.82);
+  --surface-drawer: rgba(22, 29, 33, 0.94);
+  --surface-media: #222b30;
+  --surface-media-alt: #1f2d32;
+  --surface-hero-frame: #1c282d;
+  --surface-frame-card: rgba(36, 46, 51, 0.68);
+  --surface-overlay: rgba(24, 32, 36, 0.88);
+  --backdrop-scrim: rgba(4, 10, 12, 0.62);
+  --blueprint-bg: #1c2529;
+  --blueprint-stroke: #dfd5c5;
+  --blueprint-stroke-muted: #7f949a;
+  --blueprint-label: #f2ebe1;
+  --blueprint-door: #233238;
+  --blueprint-fill-active: rgba(43, 166, 184, 0.24);
+  --blueprint-fill-active-soft: rgba(43, 166, 184, 0.12);
+  --blueprint-fill-idle: rgba(242, 235, 225, 0.06);
+  --blueprint-fill-idle-soft: rgba(242, 235, 225, 0.03);
+  --blueprint-guide: rgba(43, 166, 184, 0.34);
+  --drawing-guide: rgba(242, 235, 225, 0.28);
+  --drawing-text: #b7c2c1;
+  --swatch-ring: rgba(255, 255, 255, 0.24);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 65% 50% at 14% 8%, rgba(255, 251, 244, 0.78) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 88% 12%, rgba(232, 210, 182, 0.52) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 45% at 82% 52%, rgba(212, 232, 234, 0.32) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 16% 68%, rgba(246, 224, 198, 0.48) 0%, transparent 62%),
+      radial-gradient(ellipse 65% 55% at 50% 96%, rgba(228, 204, 174, 0.5) 0%, transparent 65%),
+      linear-gradient(180deg, #f5ede1 0%, #ede1cf 50%, #f1e6d6 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 280ms var(--ease-water), color 220ms var(--ease-water);
+  }
+
+  html[data-theme="dark"] body {
+    background-image:
+      radial-gradient(ellipse 62% 48% at 12% 8%, rgba(43, 166, 184, 0.14) 0%, transparent 65%),
+      radial-gradient(ellipse 52% 44% at 88% 10%, rgba(217, 134, 58, 0.13) 0%, transparent 62%),
+      radial-gradient(ellipse 54% 46% at 82% 56%, rgba(30, 104, 118, 0.16) 0%, transparent 65%),
+      radial-gradient(ellipse 58% 48% at 16% 72%, rgba(154, 108, 66, 0.1) 0%, transparent 62%),
+      radial-gradient(ellipse 65% 55% at 50% 96%, rgba(18, 36, 42, 0.42) 0%, transparent 65%),
+      linear-gradient(180deg, #171e22 0%, #13181b 50%, #161d20 100%);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: rgba(250, 119, 0, 0.26);
+    color: var(--ink);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frosted acrylic glass surfaces */
+.acrylic-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 247, 0.74) 0%,
+    rgba(248, 241, 230, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+html[data-theme="dark"] .acrylic-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(35, 45, 50, 0.74) 0%,
+    rgba(24, 31, 35, 0.62) 100%
+  );
+}
+
+.acrylic-card {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 253, 249, 0.78) 0%,
+    rgba(249, 242, 232, 0.58) 100%
+  );
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(255, 253, 249, 0.88);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 280ms var(--ease-water),
+    box-shadow 280ms var(--ease-water),
+    background-color 240ms var(--ease-water);
+}
+
+html[data-theme="dark"] .acrylic-card {
+  background: linear-gradient(
+    160deg,
+    rgba(38, 49, 55, 0.74) 0%,
+    rgba(26, 34, 38, 0.62) 100%
+  );
+  border-color: var(--glass-border);
+}
+
+.group:hover .acrylic-card,
+.acrylic-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.acrylic-chip {
+  background: rgba(255, 251, 245, 0.62);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid var(--surface-chip-border);
+  box-shadow: 0 4px 16px rgba(82, 60, 36, 0.06);
+}
+
+html[data-theme="dark"] .acrylic-chip {
+  background: rgba(30, 39, 44, 0.7);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.acrylic-bar {
+  background: rgba(247, 240, 230, 0.78);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 253, 249, 0.85);
+  box-shadow: 0 4px 20px rgba(82, 60, 36, 0.05);
+}
+
+html[data-theme="dark"] .acrylic-bar {
+  background: rgba(21, 27, 30, 0.82);
+  border-bottom-color: var(--glass-border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Keeps original Lorenzo Mora black + orange wordmark legible on smoked dark glass */
+.brand-logo-frame {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo-img {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="dark"] .brand-logo-frame {
+  background: #f4ece0;
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* Tactile finish swatches aligned to real pine & cetol wood */
+.swatch-natural {
+  background-color: #d7ba92;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(128, 86, 40, 0.22) 0px,
+      rgba(128, 86, 40, 0.22) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(140deg, #e7cca4 0%, #c8a270 100%);
+}
+
+.swatch-painted {
+  background-color: #c25e1e;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(68, 28, 6, 0.2) 0px,
+      rgba(68, 28, 6, 0.2) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(145deg, #dd742d 0%, #a74d14 100%);
+}
+
+/* Fluid compositor-only transitions */
+.editorial-image {
+  transition:
+    transform 560ms var(--ease-water),
+    opacity 420ms var(--ease-water),
+    filter 420ms var(--ease-water);
+}
+
+.group:hover .editorial-image-zoom {
+  transform: scale(1.035);
+}
+
+.editorial-fade {
+  transition: opacity 380ms var(--ease-water);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .acrylic-card,
+  .group:hover .acrylic-card,
+  .editorial-image,
+  .group:hover .editorial-image-zoom,
+  .editorial-fade {
+    transition: none;
+    transform: none;
+  }
+}
