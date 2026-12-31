@@ -39,6 +39,7 @@ export function ProductModal({
   const [added, setAdded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const [showBasePhoto, setShowBasePhoto] = useState(false);
 
   useEffect(() => {
     if (!product) return;
@@ -50,6 +51,7 @@ export function ProductModal({
     setAdded(false);
     setImageError(false);
     setGalleryIndex(0);
+    setShowBasePhoto(false);
   }, [product, initialFinish, initialColorIndex]);
 
   useEffect(() => {
@@ -76,7 +78,9 @@ export function ProductModal({
   const paintExtra =
     finish === "pintura" && activeSize?.paintPrice ? activeSize.paintPrice : 0;
   const unitPrice = activeSize
-    ? activeSize.price + paintExtra
+    ? activeSize.price !== null
+      ? activeSize.price + paintExtra
+      : null
     : product.basePrice;
 
   const showPaintedPhoto =
@@ -111,11 +115,24 @@ export function ProductModal({
   const safeGalleryIndex = galleryIndex % Math.max(1, naturalGallery.length);
   const isContain = product.imageFit === "contain";
 
+  const sizePhotoSizes = (product.sizes ?? []).filter((s) =>
+    Boolean(s.naturalImage || s.paintedImage)
+  );
+  const hasSizePhotos = sizePhotoSizes.length > 0;
+  const activeSizeImage =
+    !showBasePhoto && activeSize
+      ? showPaintedPhoto
+        ? activeSize.paintedImage || activeSize.naturalImage
+        : activeSize.naturalImage
+      : undefined;
+
   const activeImage = activeColor
     ? activeColor.image
-    : showPaintedPhoto
-      ? product.paintedImage
-      : naturalGallery[safeGalleryIndex] ?? product.naturalImage;
+    : activeSizeImage
+      ? activeSizeImage
+      : showPaintedPhoto
+        ? product.paintedImage
+        : naturalGallery[safeGalleryIndex] ?? product.naturalImage;
 
   const handleAdd = () => {
     onAddToCart({
@@ -178,6 +195,56 @@ export function ProductModal({
                     />
                   ))}
                 </>
+              ) : hasSizePhotos ? (
+                <>
+                  {product.naturalImage && (
+                    <img
+                      key="base-natural"
+                      src={
+                        showPaintedPhoto && product.paintedImage
+                          ? product.paintedImage
+                          : product.naturalImage
+                      }
+                      alt={
+                        showPaintedPhoto
+                          ? product.paintedAlt || product.naturalAlt
+                          : product.naturalAlt
+                      }
+                      referrerPolicy="no-referrer"
+                      onError={() => setImageError(true)}
+                      className={`editorial-image absolute inset-0 h-full w-full object-contain object-center p-3 md:p-8 ${
+                        showBasePhoto ? "opacity-100" : "opacity-0"
+                      } ${
+                        showPaintedPhoto && product.paintedImage
+                          ? product.paintedTransformClass ?? ""
+                          : ""
+                      }`}
+                    />
+                  )}
+                  {sizePhotoSizes.map((size) => {
+                    const usePainted = showPaintedPhoto && Boolean(size.paintedImage);
+                    const imgSrc = usePainted ? size.paintedImage : size.naturalImage;
+                    const isActive = !showBasePhoto && activeSize?.id === size.id;
+                    return (
+                      <img
+                        key={`${size.id}-${usePainted ? "p" : "n"}`}
+                        src={imgSrc}
+                        alt={`${product.name} ${size.label}${
+                          usePainted ? " con pintura protectora" : " en pino natural"
+                        }${
+                          size.breedReference
+                            ? ` — perro de referencia: ${size.breedReference}`
+                            : ""
+                        }`}
+                        referrerPolicy="no-referrer"
+                        onError={() => setImageError(true)}
+                        className={`editorial-image absolute inset-0 h-full w-full object-contain object-center p-3 md:p-8 ${
+                          isActive ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    );
+                  })}
+                </>
               ) : (
                 <>
                   {naturalGallery.map((src, idx) => (
@@ -230,8 +297,90 @@ export function ProductModal({
               />
             ) : null}
 
-            {/* Ordered gallery thumbnails (natural photos + painted option) */}
-            {(naturalGallery.length > 1 || (product.naturalImage && product.paintedImage)) && (
+            {/* Ordered gallery thumbnails (per-size dog photos + clean house or natural/painted) */}
+            {hasSizePhotos ? (
+              <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 md:right-auto">
+                <div className="flex items-center gap-2 rounded-[8px] border border-black/8 bg-white/90 p-1.5 backdrop-blur-sm">
+                  {sizePhotoSizes.map((size) => {
+                    const usePainted = showPaintedPhoto && Boolean(size.paintedImage);
+                    const thumbSrc = usePainted ? size.paintedImage : size.naturalImage;
+                    const isActive = !showBasePhoto && activeSize?.id === size.id;
+                    const shortLabel = size.label.replace(/^Tamaño\s+/i, "");
+                    return (
+                      <button
+                        key={size.id}
+                        type="button"
+                        onClick={() => {
+                          setShowBasePhoto(false);
+                          setSelectedSizeId(size.id);
+                        }}
+                        title={
+                          size.breedReference
+                            ? `${size.label} · ${size.breedReference}`
+                            : size.label
+                        }
+                        aria-label={`Ver ${size.label}${
+                          size.breedReference ? ` (${size.breedReference})` : ""
+                        }`}
+                        className={`relative h-11 w-12 cursor-pointer overflow-hidden rounded-[4px] border bg-[#faf8f4] transition-opacity ${
+                          isActive
+                            ? "border-[var(--brand-orange)] opacity-100 ring-1 ring-[var(--brand-orange)]"
+                            : "border-black/10 opacity-65 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={thumbSrc}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute bottom-0 inset-x-0 bg-black/55 text-[9px] font-medium leading-[13px] text-white">
+                          {shortLabel}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {product.naturalImage && (
+                    <button
+                      type="button"
+                      onClick={() => setShowBasePhoto(true)}
+                      title={
+                        product.baseThumbLabel === "Orig."
+                          ? "Ver foto original"
+                          : "Ver casita sola"
+                      }
+                      aria-label={
+                        product.baseThumbLabel === "Orig."
+                          ? "Ver foto original"
+                          : "Ver casita sin perro"
+                      }
+                      className={`relative h-11 w-12 cursor-pointer overflow-hidden rounded-[4px] border bg-[#faf8f4] transition-opacity ${
+                        showBasePhoto
+                          ? "border-[var(--brand-orange)] opacity-100 ring-1 ring-[var(--brand-orange)]"
+                          : "border-black/10 opacity-65 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={
+                          showPaintedPhoto && product.paintedImage
+                            ? product.paintedImage
+                            : product.naturalImage
+                        }
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-0 inset-x-0 bg-black/55 text-[9px] font-medium leading-[13px] text-white">
+                        {product.baseThumbLabel ?? "Sola"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+                {!showBasePhoto && activeSize?.breedReference && (
+                  <span className="rounded-[6px] border border-black/8 bg-white/90 px-2.5 py-1.5 text-[11px] font-medium text-[#1e333a] backdrop-blur-sm">
+                    {activeSize.label} · {activeSize.breedReference}
+                  </span>
+                )}
+              </div>
+            ) : (naturalGallery.length > 1 || (product.naturalImage && product.paintedImage)) && (
               <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-[8px] border border-black/8 bg-white/90 p-1.5 backdrop-blur-sm">
                 {naturalGallery.map((src, idx) => (
                   <button
@@ -380,7 +529,9 @@ export function ProductModal({
           )}
 
           {/* Hairline dimension matrix */}
-          {product.sizes && product.sizes.length > 0 && (
+          {product.sizes && product.sizes.length > 0 && (() => {
+            const hasPaintColumn = product.sizes.some((s) => Boolean(s.paintPrice));
+            return (
             <div className="mt-6 border-t border-[var(--border)] pt-5">
               <p className="mb-3 text-[12px] font-medium text-[var(--ink)]">
                 Medidas y talle
@@ -390,55 +541,87 @@ export function ProductModal({
                   role="row"
                   className="grid grid-cols-12 border-b border-[var(--border-strong)] pb-2 text-[11px] font-medium text-[var(--ink-subtle)]"
                 >
-                  <span role="columnheader" className="col-span-5">
+                  <span
+                    role="columnheader"
+                    className={hasPaintColumn ? "col-span-5" : "col-span-7"}
+                  >
                     Talle
                   </span>
-                  <span role="columnheader" className="col-span-3">
-                    Pintura
-                  </span>
-                  <span role="columnheader" className="col-span-4 text-right">
+                  {hasPaintColumn && (
+                    <span role="columnheader" className="col-span-3">
+                      Pintura
+                    </span>
+                  )}
+                  <span
+                    role="columnheader"
+                    className={`${hasPaintColumn ? "col-span-4" : "col-span-5"} text-right`}
+                  >
                     Valor
                   </span>
                 </div>
                 {product.sizes.map((size) => {
                   const selected = size.id === activeSize?.id;
                   const rowPrice =
-                    finish === "pintura" && size.paintPrice
-                      ? size.price + size.paintPrice
-                      : size.price;
+                    size.price !== null
+                      ? finish === "pintura" && size.paintPrice
+                        ? size.price + size.paintPrice
+                        : size.price
+                      : null;
                   return (
                     <button
                       key={size.id}
                       type="button"
                       role="row"
                       aria-pressed={selected}
-                      onClick={() => setSelectedSizeId(size.id)}
+                      onClick={() => {
+                        setSelectedSizeId(size.id);
+                        setShowBasePhoto(false);
+                      }}
                       className={`grid w-full cursor-pointer grid-cols-12 items-center border-b border-[var(--border)] py-3 text-left text-[13px] transition-colors ${
                         selected
                           ? "bg-[var(--bg-subtle)] font-medium text-[var(--ink)]"
                           : "text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)]/50"
                       }`}
                     >
-                      <span role="cell" className="col-span-5 pl-2">
-                        {size.label}
+                      <span
+                        role="cell"
+                        className={`${hasPaintColumn ? "col-span-5" : "col-span-7"} pl-2`}
+                      >
+                        <span>{size.label}</span>
+                        {!hasPaintColumn && size.dimensions && (
+                          <span className="font-mono-data ml-2 text-[11px] font-normal text-[var(--ink-subtle)]">
+                            {size.dimensions}
+                          </span>
+                        )}
                       </span>
-                      <span role="cell" className="font-mono-data col-span-3 text-[12px] text-[var(--ink-subtle)]">
-                        {size.paintPrice ? `+${formatArs(size.paintPrice)}` : "—"}
-                      </span>
-                      <span role="cell" className="font-mono-data col-span-4 pr-2 text-right font-medium text-[var(--price-orange)]">
-                        {formatArs(rowPrice)}
+                      {hasPaintColumn && (
+                        <span role="cell" className="font-mono-data col-span-3 text-[12px] text-[var(--ink-subtle)]">
+                          {size.paintPrice ? `+${formatArs(size.paintPrice)}` : "—"}
+                        </span>
+                      )}
+                      <span
+                        role="cell"
+                        className={`font-mono-data ${hasPaintColumn ? "col-span-4" : "col-span-5"} pr-2 text-right font-medium text-[var(--price-orange)]`}
+                      >
+                        {rowPrice !== null ? formatArs(rowPrice) : "Consultar"}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              {activeSize?.dimensions && (
+              {(activeSize?.dimensions || activeSize?.breedReference) && (
                 <p className="font-mono-data mt-2.5 text-[12px] text-[var(--ink-subtle)]">
-                  {activeSize.label}: {activeSize.dimensions}
+                  {activeSize.dimensions
+                    ? `${activeSize.label}: ${activeSize.dimensions}`
+                    : activeSize.label}
+                  {activeSize.breedReference
+                    ? `${activeSize.dimensions ? " · " : ": "}Ref. ${activeSize.breedReference}`
+                    : ""}
                 </p>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* Optional pet name signage with live engraved pine preview */}
           {product.supportsPetName && (

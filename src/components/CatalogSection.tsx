@@ -49,18 +49,73 @@ function ProductCard({
   const [galleryIndex, setGalleryIndex] = useState(0);
 
   const hasPhotos = Boolean(product.naturalImage);
-  const galleryImages =
-    product.naturalGallery && product.naturalGallery.length > 0
-      ? product.naturalGallery
-      : product.naturalImage
-        ? [product.naturalImage]
-        : [];
-  const hasMultipleNatural = galleryImages.length > 1;
-  const safeGalleryIndex = galleryIndex % Math.max(1, galleryImages.length);
+  const sizeSlides = (product.sizes ?? []).filter(
+    (s) => Boolean(s.naturalImage || s.paintedImage)
+  );
+  const hasSizePhotos = sizeSlides.length > 0;
+
   const isContain = product.imageFit === "contain";
   const showPaintedPhoto =
     finish === "pintura" && Boolean(product.paintedImage);
   const activeColor = product.colors ? product.colors[colorIndex] : null;
+
+  interface CardSlide {
+    key: string;
+    naturalSrc: string;
+    paintedSrc?: string;
+    alt: string;
+    paintedAlt: string;
+    caption?: string;
+  }
+
+  const cardSlides: CardSlide[] = hasSizePhotos
+    ? [
+        ...(product.naturalImage
+          ? [
+              {
+                key: "base",
+                naturalSrc: product.naturalImage,
+                paintedSrc: product.paintedImage,
+                alt: product.naturalAlt,
+                paintedAlt: product.paintedAlt || product.naturalAlt,
+              },
+            ]
+          : []),
+        ...sizeSlides.map((size) => ({
+          key: size.id,
+          naturalSrc: size.naturalImage || product.naturalImage || "",
+          paintedSrc:
+            size.paintedImage || size.naturalImage || product.paintedImage,
+          alt: `${product.name} ${size.label}${
+            size.breedReference ? ` — perro de referencia: ${size.breedReference}` : ""
+          }`,
+          paintedAlt: `${product.name} ${size.label} con pintura protectora${
+            size.breedReference ? ` — perro de referencia: ${size.breedReference}` : ""
+          }`,
+          caption: size.breedReference
+            ? `${size.label} · ${size.breedReference}`
+            : size.label,
+        })),
+      ]
+    : (product.naturalGallery && product.naturalGallery.length > 0
+        ? product.naturalGallery
+        : product.naturalImage
+          ? [product.naturalImage]
+          : []
+      ).map((src, idx, arr) => ({
+        key: src,
+        naturalSrc: src,
+        alt: `${product.naturalAlt}${
+          arr.length > 1 ? ` (${idx + 1} de ${arr.length})` : ""
+        }`,
+        paintedAlt: product.paintedAlt || product.naturalAlt,
+      }));
+
+  const hasMultipleSlides = cardSlides.length > 1;
+  const safeGalleryIndex = galleryIndex % Math.max(1, cardSlides.length);
+  const activeSlide = cardSlides[safeGalleryIndex];
+  const showGalleryControls =
+    hasMultipleSlides && (hasSizePhotos || !showPaintedPhoto) && !imageError;
 
   const baseLow = getLowestPrice(product);
   const paintBonus =
@@ -112,15 +167,40 @@ function ProductCard({
                     />
                   ))}
                 </>
+              ) : hasSizePhotos ? (
+                <>
+                  {cardSlides.map((slide, idx) => {
+                    const usePainted = showPaintedPhoto && Boolean(slide.paintedSrc);
+                    const isActive = idx === safeGalleryIndex;
+                    const isBasePainted = slide.key === "base" && usePainted;
+                    return (
+                      <div
+                        key={slide.key}
+                        className={`editorial-image editorial-image-zoom absolute inset-0 h-full w-full ${
+                          isActive ? "opacity-100" : "opacity-0"
+                        } ${isBasePainted ? product.paintedBackdropClass ?? "" : ""}`}
+                      >
+                        <img
+                          src={usePainted ? slide.paintedSrc : slide.naturalSrc}
+                          alt={usePainted ? slide.paintedAlt : slide.alt}
+                          referrerPolicy="no-referrer"
+                          loading={featuredLayout && idx === 0 ? "eager" : "lazy"}
+                          onError={() => setImageError(true)}
+                          className={`h-full w-full object-cover object-center ${
+                            isBasePainted ? product.paintedTransformClass ?? "" : ""
+                          }`}
+                        />
+                      </div>
+                    );
+                  })}
+                </>
               ) : (
                 <>
-                  {galleryImages.map((src, idx) => (
+                  {cardSlides.map((slide, idx) => (
                     <img
-                      key={src}
-                      src={src}
-                      alt={`${product.naturalAlt}${
-                        hasMultipleNatural ? ` (${idx + 1} de ${galleryImages.length})` : ""
-                      }`}
+                      key={slide.key}
+                      src={slide.naturalSrc}
+                      alt={slide.alt}
                       referrerPolicy="no-referrer"
                       loading={featuredLayout && idx === 0 ? "eager" : "lazy"}
                       onError={() => setImageError(true)}
@@ -174,8 +254,8 @@ function ProductCard({
             )}
           </button>
 
-          {/* Subtle frosted gallery controls for multi-photo natural products */}
-          {hasMultipleNatural && !showPaintedPhoto && !imageError && (
+          {/* Subtle frosted gallery controls for multi-photo products */}
+          {showGalleryControls && (
             <>
               <button
                 type="button"
@@ -183,7 +263,7 @@ function ProductCard({
                 onClick={(e) => {
                   e.stopPropagation();
                   setGalleryIndex(
-                    (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
+                    (prev) => (prev - 1 + cardSlides.length) % cardSlides.length
                   );
                 }}
                 className="absolute left-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--surface-chip-border)] bg-[var(--surface-caption)] text-[var(--ink)] backdrop-blur-md transition-opacity hover:bg-[var(--surface-pill-active)] md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
@@ -195,7 +275,7 @@ function ProductCard({
                 aria-label={`Foto siguiente de ${product.name}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setGalleryIndex((prev) => (prev + 1) % galleryImages.length);
+                  setGalleryIndex((prev) => (prev + 1) % cardSlides.length);
                 }}
                 className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--surface-chip-border)] bg-[var(--surface-caption)] text-[var(--ink)] backdrop-blur-md transition-opacity hover:bg-[var(--surface-pill-active)] md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
               >
@@ -203,25 +283,32 @@ function ProductCard({
               </button>
               <div
                 aria-label={`Galería de ${product.name}`}
-                className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-black/10 bg-white/80 px-2.5 py-1 backdrop-blur-sm"
+                className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-black/10 bg-white/85 px-2.5 py-1 backdrop-blur-sm"
               >
-                {galleryImages.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    aria-label={`Ver foto ${idx + 1} de ${product.name}`}
-                    aria-current={idx === safeGalleryIndex ? "true" : undefined}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setGalleryIndex(idx);
-                    }}
-                    className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                      idx === safeGalleryIndex
-                        ? "w-4 bg-[var(--brand-orange)]"
-                        : "w-1.5 bg-[#1e333a]/30 hover:bg-[#1e333a]/60"
-                    }`}
-                  />
-                ))}
+                <div className="flex items-center gap-1.5">
+                  {cardSlides.map((slide, idx) => (
+                    <button
+                      key={slide.key}
+                      type="button"
+                      aria-label={slide.caption ? `Ver ${slide.caption}` : `Ver foto ${idx + 1} de ${product.name}`}
+                      aria-current={idx === safeGalleryIndex ? "true" : undefined}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGalleryIndex(idx);
+                      }}
+                      className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                        idx === safeGalleryIndex
+                          ? "w-4 bg-[var(--brand-orange)]"
+                          : "w-1.5 bg-[#1e333a]/30 hover:bg-[#1e333a]/60"
+                      }`}
+                    />
+                  ))}
+                </div>
+                {activeSlide?.caption && (
+                  <span className="border-l border-black/15 pl-2 text-[10px] font-medium whitespace-nowrap text-[#1e333a]">
+                    {activeSlide.caption}
+                  </span>
+                )}
               </div>
             </>
           )}

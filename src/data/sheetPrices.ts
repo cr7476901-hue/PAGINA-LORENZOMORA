@@ -139,9 +139,16 @@ export function applySheetPrices(
     if (!rows || rows.length === 0) return product;
 
     if (product.sizes && product.sizes.length > 0) {
-      const nextSizes = product.sizes.map((size) => {
+      const nextSizes = product.sizes.map((size, idx) => {
         const targetLabel = normalizeLabel(size.label);
-        const match = rows.find((r) => normalizeLabel(r.variant) === targetLabel);
+        const match =
+          rows.find((r) => normalizeLabel(r.variant) === targetLabel) ??
+          (idx === 0
+            ? rows.find((r) =>
+                normalizeLabel(r.variant).includes("precio unico") ||
+                normalizeLabel(r.variant).includes("precio único")
+              )
+            : undefined);
         if (!match) return size;
         return {
           ...size,
@@ -150,7 +157,10 @@ export function applySheetPrices(
             match.paintPrice !== null ? match.paintPrice : size.paintPrice,
         };
       });
-      const minPrice = Math.min(...nextSizes.map((s) => s.price));
+      const priced = nextSizes
+        .map((s) => s.price)
+        .filter((p): p is number => p !== null);
+      const minPrice = priced.length > 0 ? Math.min(...priced) : null;
       return {
         ...product,
         basePrice: minPrice,

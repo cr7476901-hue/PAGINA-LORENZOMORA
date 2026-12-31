@@ -12,9 +12,12 @@ export type DrawingVariant =
 export interface ProductSize {
   id: string;
   label: string;
-  price: number;
+  price: number | null;
   paintPrice?: number;
   dimensions?: string;
+  naturalImage?: string;
+  paintedImage?: string;
+  breedReference?: string;
 }
 
 export interface ProductColor {
@@ -43,6 +46,7 @@ export interface Product {
   paintedImage?: string;
   paintedTransformClass?: string;
   paintedBackdropClass?: string;
+  baseThumbLabel?: string;
   imageFit?: "cover" | "contain";
   sourceAssetRef?: string;
   sourcePaintedRef?: string;
@@ -109,6 +113,9 @@ export const PRODUCTS: Product[] = [
         price: 49000,
         paintPrice: 10000,
         dimensions: "50 cm ancho × 70 cm largo × 70 cm alto",
+        naturalImage: "/src/assets/images/nordico_m_natural_1798755771412.jpg",
+        paintedImage: "/src/assets/images/nordico_m_pintura_1798755773549.jpg",
+        breedReference: "Pug (~8 kg)",
       },
       {
         id: "xl",
@@ -116,6 +123,9 @@ export const PRODUCTS: Product[] = [
         price: 69000,
         paintPrice: 10000,
         dimensions: "60 cm ancho × 90 cm largo × 90 cm alto",
+        naturalImage: "/src/assets/images/nordico_xl_natural_1798755771433.jpg",
+        paintedImage: "/src/assets/images/nordico_xl_pintura_1798755774177.jpg",
+        breedReference: "Beagle (~15 kg)",
       },
       {
         id: "xxl",
@@ -123,6 +133,9 @@ export const PRODUCTS: Product[] = [
         price: 89000,
         paintPrice: 15000,
         dimensions: "70 cm ancho × 100 cm largo × 100 cm alto",
+        naturalImage: "/src/assets/images/nordico_xxl_natural_1798755772162.jpg",
+        paintedImage: "/src/assets/images/nordico_xxl_pintura_1798755773933.jpg",
+        breedReference: "Ovejero Alemán (~32 kg)",
       },
     ],
   },
@@ -150,9 +163,33 @@ export const PRODUCTS: Product[] = [
     paintedAlt:
       "Cucha estilo tradicional con pintura protectora color cedro - Casitas de machimbre de pino - Lorenzo Mora, Córdoba",
     sizes: [
-      { id: "m", label: "Tamaño M", price: 49000, paintPrice: 10000 },
-      { id: "xl", label: "Tamaño XL", price: 69000, paintPrice: 10000 },
-      { id: "xxl", label: "Tamaño XXL", price: 89000, paintPrice: 15000 },
+      {
+        id: "m",
+        label: "Tamaño M",
+        price: 49000,
+        paintPrice: 10000,
+        naturalImage: "/src/assets/images/tradicional_m_natural_1798755994956.jpg",
+        paintedImage: "/src/assets/images/tradicional_m_pintura_1798755998945.jpg",
+        breedReference: "Pug (~8 kg)",
+      },
+      {
+        id: "xl",
+        label: "Tamaño XL",
+        price: 69000,
+        paintPrice: 10000,
+        naturalImage: "/src/assets/images/tradicional_xl_natural_1798755994940.jpg",
+        paintedImage: "/src/assets/images/tradicional_xl_pintura_1798755998871.jpg",
+        breedReference: "Beagle (~15 kg)",
+      },
+      {
+        id: "xxl",
+        label: "Tamaño XXL",
+        price: 89000,
+        paintPrice: 15000,
+        naturalImage: "/src/assets/images/tradicional_xxl_natural_1798755994943.jpg",
+        paintedImage: "/src/assets/images/tradicional_xxl_pintura_1798755998966.jpg",
+        breedReference: "Ovejero Alemán (~32 kg)",
+      },
     ],
   },
   {
@@ -247,19 +284,46 @@ export const PRODUCTS: Product[] = [
     category: "cat-colchones",
     categoryLabel: "Colchones y camitas",
     categoryShort: "Colchones y camitas",
-    kicker: "Tela antidesgarro · Copos de goma espuma",
+    kicker: "Tela antidesgarro · 3 medidas",
     name: "Colchón Antidesgarro",
     description:
       "Relleno con copos de goma espuma. Tejido de alta resistencia.",
-    specs: "Tela antidesgarro · Copos de goma espuma",
+    specs: "Tela antidesgarro · Copos de goma espuma · 3 medidas",
     featured: false,
     hasFinishToggle: false,
     basePrice: 18000,
+    baseThumbLabel: "Orig.",
     naturalImage: "/assets/aistudio/img_10_19ba711a.jpg",
     sourceAssetRef: "img/img_10.jpg",
     drawingVariant: "antidesgarro",
     naturalAlt:
       "Colchón Antidesgarro - Colchones y camitas - Lorenzo Mora, Córdoba",
+    sizes: [
+      {
+        id: "m",
+        label: "Tamaño M",
+        price: 18000,
+        dimensions: "50 × 70 cm",
+        naturalImage: "/src/assets/images/colchon_m_50x70_1798756142536.jpg",
+        breedReference: "Pug (~8 kg)",
+      },
+      {
+        id: "xl",
+        label: "Tamaño XL",
+        price: null,
+        dimensions: "60 × 80 cm",
+        naturalImage: "/src/assets/images/colchon_xl_60x80_1798756142601.jpg",
+        breedReference: "Beagle (~15 kg)",
+      },
+      {
+        id: "xxl",
+        label: "Tamaño XXL",
+        price: null,
+        dimensions: "70 × 100 cm",
+        naturalImage: "/src/assets/images/colchon_xxl_70x100_1798756142345.jpg",
+        breedReference: "Ovejero Alemán (~32 kg)",
+      },
+    ],
   },
   {
     id: "colchon-desmontable",
@@ -375,7 +439,10 @@ export const PRODUCTS: Product[] = [
 
 export function getLowestPrice(product: Product): number | null {
   if (product.sizes && product.sizes.length > 0) {
-    return Math.min(...product.sizes.map((s) => s.price));
+    const priced = product.sizes
+      .map((s) => s.price)
+      .filter((p): p is number => p !== null);
+    return priced.length > 0 ? Math.min(...priced) : null;
   }
   return product.basePrice;
 }
